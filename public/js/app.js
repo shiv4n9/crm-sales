@@ -12,6 +12,7 @@ function readHash() {
   else if (p[0] === 'tasks') NAV = { page: 'tasks', task: p[1] || null };
   else if (p[0] === 'feedback' && p[1]) NAV = { page: 'feedback', assessment: p[1] };
   else if (p[0] === 'admin' && ADMIN) NAV = { page: 'admin' };
+  else if (p[0] === 'users' && USER && USER.role === 'head') NAV = { page: 'users' };
   else NAV = { page: 'pipeline' };
 }
 function go(h) { if (location.hash === h) render(); else location.hash = h; }
@@ -39,7 +40,7 @@ function rail() {
    ${it('newc', 'New accounts', '#/new-accounts', NAV.page === 'newaccounts' || (NAV.page === 'acct' && A() && A().kind === 'new' && isUnassigned(A())))}
    ${it('cust', 'Customers', '#/customers', NAV.page === 'customers')}
    ${it('rev', 'Reviews', href('reviews', 'ws'), NAV.page === 'reviews')}
-   ${ADMIN ? `<div class="rh adm">Admin</div>${it('admin', 'Data model', '#/admin', NAV.page === 'admin')}` : ''}
+   ${USER && USER.role === 'head' ? `<div class="rh adm">Admin</div>${it('cust', 'Users', '#/users', NAV.page === 'users')}${ADMIN ? it('admin', 'Data model', '#/admin', NAV.page === 'admin') : ''}` : ''}
    <div class="rail-foot"><div class="sub2">SAP file ${dd(J.meta.dataFrom)} – ${dd(SAPTO())}</div><div class="sub2">${nf(Object.keys(J.sap).length)} customers · ${nf(J.meta.salesLines)} lines</div><div class="sub2 kbd-hint"><kbd>[</kbd> slide sidebar · <kbd>/</kbd> search</div></div>`;
 }
 
@@ -58,14 +59,14 @@ function render() {
   if (NAV.page === 'acct') { CUR = NAV.acc; ensure(); if (NAV.scr === '8') fillRepeatForecastFromSAP(); derive(); pushRecent(CUR); }
   document.body.classList.toggle('rail-closed', UI.railClosed);
   const foot = document.getElementById('foot'); foot.style.display = NAV.page === 'acct' ? '' : 'none';
-  const P = { acct: accountPage, management: managementPage, plant: plantPage, newaccounts: newAccountsPage, feedback: feedbackPage, customers: customersPage, tasks: tasksPage, reviews: reviewsPage, admin: adminPage }[NAV.page] || pipelinePage;
+  const P = { acct: accountPage, management: managementPage, plant: plantPage, newaccounts: newAccountsPage, feedback: feedbackPage, customers: customersPage, tasks: tasksPage, reviews: reviewsPage, admin: adminPage, users: usersPage }[NAV.page] || pipelinePage;
   document.getElementById('main').innerHTML = P();
   if (NAV.page === 'tasks' && NAV.task) { const m = DB.meetings.find(z => z.id === (TK(NAV.task) || {}).meetingId); if (m && m.audioSavedAt) loadPlayback(m.id); }
   document.getElementById('rail').innerHTML = rail(); placePill();
   document.getElementById('dialogs').innerHTML = UI.closeTaskId ? taskCloseDialog() : UI.giveOpen ? giveAccessDialog() : UI.lossOpen ? lossDialog() : repeatPopup();
   const vs = document.getElementById('viewer');
   if (vs && !vs.options.length) vs.innerHTML = `<optgroup label="Salespeople">${L.executives.map(e => `<option value="${esc(e)}">${esc(e)}</option>`).join('')}</optgroup><optgroup label="Team"><option value="${TEAM_HEAD}">Sales Head (whole team)</option><option value="${MGMT}">Management (requests)</option><option value="${PLANT}">Plant / Technical</option></optgroup>`;
-  if (vs) vs.value = VIEWER;
+  if (vs) { vs.value = VIEWER; vs.closest('.viewer').hidden = !USER || USER.role !== 'head'; }
   const dw = document.getElementById('drawer');
   if (UI.drawer) { const [t, body] = drawer(UI.drawer); dw.innerHTML = `<div class="dw-bg" data-close="1"></div><aside class="dw" role="dialog" aria-label="${esc(t)}"><div class="dw-h"><b>${t}</b><button class="lk" data-close="1">Close</button></div><div class="dw-b">${body}</div></aside>`; } else dw.innerHTML = '';
   const q = document.querySelector('.dd-q'); if (q) q.focus();
@@ -136,6 +137,7 @@ function wire() {
   window.addEventListener('resize', () => { if (mobile() && !UI.railClosed && !document.body.classList.contains('rail-touched')) setRail(true, false); });
 }
 function onClick(ev) {
+  if (onAuthClick(ev) || onUsersClick(ev)) return;
   const t = ev.target, $ = s => t.closest(s);
   if ($('#gres .gr')) { setTimeout(gclose, 0); return; }
   if (!$('.gs')) { const b = document.getElementById('gres'); if (b) b.classList.remove('on'); }
@@ -267,7 +269,6 @@ function onClick(ev) {
   if (t.id === 'dropnp') { NEED().newProduct = null; save(); toast('New product removed'); return render(); }
   if (t.id === 'lock') { const s = by('samples'); s.locked = !s.locked; save(); return render(); }
   if (t.id === 'manual-po') { const d = by('orders'); d.manual = true; UI.edit.o1 = true; UI.edit.o3 = true; save(); return render(); }
-  if (t.id === 'reset') { if (!confirm('Reset all CRM records in this browser back to the demo data?')) return; localStorage.removeItem(KEY); seedDemo(); Object.assign(UI, { open: {}, edit: {}, drawer: null, repeatPopClosed: {} }); toast('Back to the demo data'); return go('#/pipeline'); }
   if (t.id === 'dl' || t.id === 'dl2') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ meta: J.meta, crm: DB }, null, 1)], { type: 'application/json' })); a.download = 'crm-records.json'; a.click(); }
 }
 function onInput(ev) {
@@ -282,6 +283,7 @@ function onInput(ev) {
 // keep a group in edit mode while the user is filling it, even if its "start in edit" condition flips
 function pinEdit(el) { const g = el.closest('.grp'), b = g && g.querySelector(':scope > .gh [data-edit]'); if (b) UI.edit[b.dataset.edit] = true; }
 function onChange(ev) {
+  if (onUsersChange(ev)) return;
   const t = ev.target;
   if (t.id === 'ownf') { UI.owner = t.value; UI.show = 25; return render(); }
   if (t.id === 'catf') { UI.cat = t.value; UI.show = 25; return render(); }
@@ -303,6 +305,8 @@ function onChange(ev) {
 function onKey(ev) {
   const t = ev.target, typing = /INPUT|TEXTAREA|SELECT/.test(t.tagName);
   if (ev.key === 'Escape') {
+    const mm = document.getElementById('me-menu'); if (mm && !mm.hidden) { mm.hidden = true; return; }
+    if (document.querySelector('#auth-layer .auth-ov')) { document.getElementById('auth-layer').innerHTML = ''; return; }
     const lb = document.querySelector('.ph-lb'); if (lb) { lb.remove(); return; }
     if (t.id === 'gq') return gclose();
     if (UI.drawer || OPEN || UI.lossOpen || UI.giveOpen || UI.closeTaskId) { UI.drawer = null; OPEN = null; closeDialogs(); return render(); }
@@ -321,15 +325,32 @@ function onKey(ev) {
 }
 
 // ---------- boot ----------
-function boot() {
-  J = window.CRM_DATA;
-  if (!J) { document.getElementById('main').innerHTML = '<div class="empty">Data not found. Run <code>python3 build_data.py</code> to build data/data.js from BillingLines.xlsx.</div>'; return; }
-  prep();
-  try { const s = localStorage.getItem(KEY); if (s) { DB = JSON.parse(s); migrate(); } else seedDemo(); } catch (e) { console.error(e); seedDemo(); }
-  VIEWER = ls('gt-crm-viewer', ''); if (!(L.executives.includes(VIEWER) || [TEAM_HEAD, MGMT, PLANT].includes(VIEWER))) VIEWER = J.people[0];
+function bootMsg(html) { document.getElementById('main').innerHTML = `<div class="boot"><span class="boot-hex"></span>${html}</div>`; }
+async function boot() {
+  try { localStorage.removeItem('gt-crm-db-v1'); } catch (e) { }   // records used to live in the browser
+  let me;
+  try { me = (await API.get('/api/me')).user; } catch (e) { return bootMsg(`Can’t reach the server. <button class="lk" onclick="location.reload()">Try again</button>`); }
+  if (!me) return AUTH.showLogin();
+  if (me.mustChange) return AUTH.showSetPassword(me);
+  USER = me;
+  try { await start(); } catch (e) { console.error(e); if (e.status === 401) return AUTH.showLogin(); bootMsg(`Couldn’t load the CRM: ${esc(e.message)}. <button class="lk" onclick="location.reload()">Try again</button>`); }
+}
+async function start() {
+  document.body.classList.add('signed-in'); meButton(); bootMsg('Loading your customers…');
+  const [data, recs] = await Promise.all([API.get('/api/data'), API.get('/api/records')]);
+  J = window.CRM_DATA = data; prep();
+  if (!recs.rows.length) {
+    if (USER.role !== 'head') return bootMsg('The CRM isn’t set up yet. The Sales Head needs to sign in once first.');
+    SYNC.paused = true; bootMsg('Setting up the CRM for the first time…');
+    seedDemo(); SYNC.load(await API.post('/api/seed', { rows: SYNC.rowsOf() })); SYNC.paused = false;
+  } else SYNC.load(recs);
+  migrate();
+  const want = ls('gt-crm-viewer', '');
+  VIEWER = USER.role === 'head' ? (L.executives.includes(want) || [TEAM_HEAD, MGMT, PLANT].includes(want) ? want : TEAM_HEAD) : USER.viewer;
+  ADMIN = ADMIN && USER.role === 'head';
   if (mobile()) UI.railClosed = true;
   document.getElementById('brand-sub').textContent = `cross-selling CRM · ${J.meta.company}`;
   if (ADMIN) document.getElementById('dl').hidden = false;
-  readHash(); wire(); setRail(UI.railClosed, false); render();
+  readHash(); wire(); setRail(UI.railClosed, false); render(); askWire(); SYNC.start(); SYNC.touch();
 }
 document.addEventListener('DOMContentLoaded', boot);

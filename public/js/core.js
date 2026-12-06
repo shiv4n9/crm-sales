@@ -1,9 +1,8 @@
 // Core: globals, formatting, storage and the small UI components every page uses.
 'use strict';
 let J, DB, L, PF, PRODS, VIEWER;
-const KEY = 'gt-crm-db-v1';
 const TEAM_HEAD = 'Sales Head', MGMT = 'Management', PLANT = 'Plant';
-const ADMIN = (() => { try { return new URLSearchParams(location.search).get('as') === 'admin'; } catch (e) { return false; } })();
+let ADMIN = (() => { try { return new URLSearchParams(location.search).get('as') === 'admin'; } catch (e) { return false; } })();
 
 // ---------- formatting ----------
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -47,7 +46,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // ---------- storage ----------
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('Browser storage is full'); } };
+// every change is sent to the server (see sync.js)
+const save = () => SYNC.touch();
 const ls = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
 const lset = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 function toast(t) { const el = document.getElementById('toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2200); }

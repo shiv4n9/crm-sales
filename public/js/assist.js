@@ -774,4 +774,3 @@ function askWire() {
   p.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); askOpen(false); } });
   f.addEventListener('submit', ev => { ev.preventDefault(); const t = q.value; q.value = ''; askSay(t); });
 }
-document.addEventListener('DOMContentLoaded', askWire);

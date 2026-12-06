@@ -1,0 +1,20 @@
+{
+  "name": "catalyst-crm",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --use-system-ca scripts/dev.mjs",
+    "setup-admin": "node --use-system-ca scripts/setup-admin.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0",
+    "bcryptjs": "^3.0.2",
+    "jose": "^6.0.11"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  }
+}

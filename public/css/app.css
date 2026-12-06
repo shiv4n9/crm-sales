@@ -608,3 +608,56 @@ body.ask-open .ask-fab { transform: scale(0) }
 /* stats inside a split column are narrower than the page, so size their figures to the column */
 .split .stat .sv, .col .stat .sv { font-size: clamp(24px, 2.3vw, 38px); white-space: nowrap }
 @media (max-width: 760px) { .steptabs { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+
+/* ---------- sign-in, sync status, user menu, users ---------- */
+body:not(.signed-in) .rail, body:not(.signed-in) .ask-fab, body:not(.signed-in) .top > :not(.brand):not(.hamb), body:not(.signed-in) .hamb, body:not(.signed-in) .peek { visibility: hidden }
+body.auth-on { overflow: hidden }
+.auth { position: fixed; inset: 0; z-index: 400; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 520px); background: var(--bg); animation: fade .3s ease }
+.auth-art { position: relative; overflow: hidden; border-right: 2px solid var(--ink) }
+.auth-art i { position: absolute; width: 74vh; height: 74vh; border-radius: 50%; background: var(--red); right: -18vh; top: -10vh; animation: roll 1.1s var(--out) both }
+.auth-art b { position: absolute; width: 26vh; height: 26vh; background: var(--blue); left: 18%; bottom: 14%; rotate: 12deg; animation: roll 1.1s .12s var(--out) both }
+.auth-box { display: flex; flex-direction: column; justify-content: center; padding: 48px 56px; max-width: 520px }
+.auth-brand { font: 800 34px/1 var(--sans); letter-spacing: -.05em; margin-bottom: 40px }
+.auth-brand::before { content: ""; display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--red); margin-right: 10px; vertical-align: -2px }
+.auth h1 { font-size: clamp(44px, 5vw, 64px); margin: 0 }
+.auth-sub { color: var(--ink-2); margin: 10px 0 26px; font-weight: 500 }
+.auth-f { display: grid; gap: 14px }
+.auth-f label { display: grid; gap: 6px; font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2) }
+.auth-f label span { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink-3) }
+.auth-f input { height: 46px; border: 2px solid var(--ink); background: var(--paper); padding: 0 12px; font: 500 15px var(--sans); color: var(--ink); outline: none; border-radius: 0; text-transform: none; letter-spacing: 0 }
+.auth-f input:focus { box-shadow: inset 0 -4px 0 var(--red) }
+.auth-f .btn.pr { height: 48px; font-size: 15px; margin-top: 6px }
+.auth-err { margin: 0; padding: 10px 12px; background: var(--red); color: #fff; font-weight: 700; font-size: 13px }
+.auth-foot { margin-top: 26px; font-size: 12.5px; color: var(--ink-3) }
+.auth-ov { z-index: 300 }
+.auth-ov .auth-f { margin-top: 12px }
+.temp-pw { display: flex; gap: 8px; align-items: stretch; margin: 14px 0 4px }
+.temp-pw code { flex: 1; font: 700 22px var(--mono); letter-spacing: .06em; padding: 10px 14px; background: var(--yellow); color: #0d0d0d; user-select: all }
+@media (max-width: 760px) { .auth { grid-template-columns: 1fr } .auth-art { display: none } .auth-box { padding: 32px 22px } }
+
+.sync { font: 800 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px }
+.sync:empty { display: none }
+.sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green) }
+.sync[data-state="saving"]::before { background: var(--yellow); animation: blink .8s steps(2) infinite }
+.sync[data-state="offline"], .sync[data-state="error"] { color: var(--red) }
+.sync[data-state="offline"]::before, .sync[data-state="error"]::before { background: var(--red) }
+
+.me { position: relative }
+.me-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px 0 4px; border: 2px solid var(--ink); background: transparent; cursor: pointer; font: 700 13px var(--sans); color: var(--ink) }
+.me-btn:hover, .me-btn[aria-expanded="true"] { background: var(--yellow); color: #0d0d0d; border-color: #0d0d0d }
+.me-av { width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font: 800 11px var(--sans) }
+.me-menu { text-align: left; position: absolute; right: 0; top: 46px; z-index: 80; min-width: 250px; background: var(--bg); border: 2px solid var(--ink); border-top-width: 6px; animation: drop .2s var(--out) }
+.me-menu[hidden] { display: none }
+.me-id { display: grid; gap: 2px; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2) }
+.me-id b { font-size: 15px; color: var(--ink) }
+.me-menu button { display: block; width: 100%; text-align: left; padding: 11px 14px; border: 0; border-bottom: 1px solid var(--line); background: none; cursor: pointer; font: 700 14px var(--sans); color: var(--ink) }
+.me-menu button:last-child { border-bottom: 0 }
+.me-menu button:hover { background: var(--yellow); color: #0d0d0d }
+.me-menu button[data-me="reset"] { color: var(--red) }
+@media (max-width: 1000px) { .me-nm, .sync { display: none } .me-btn { padding: 0 4px } }
+
+.lh.users, .lr.users { grid-template-columns: minmax(200px, 1.6fr) 170px minmax(170px, 1.2fr) minmax(150px, 1fr) 300px }
+.lr.users.off { opacity: .55 }
+.lr.users .sel { width: 100% }
+.ufields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 14px; margin-top: 14px }
+@media (max-width: 1000px) { .lh.users { display: none } .lr.users { grid-template-columns: 1fr 1fr } .lr.users > .c1, .lr.users > .acts { grid-column: 1 / -1 } .lr.users > .acts { justify-content: flex-start } }

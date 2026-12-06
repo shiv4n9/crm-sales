@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build crm/data/data.js from the SAP billing-lines export (BillingLines.xlsx).
+"""Build crm/server/data.json from the SAP billing-lines export (BillingLines.xlsx).
 
 Usage:  python3 build_data.py [path/to/BillingLines.xlsx]
 
@@ -21,7 +21,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / 'BillingLines.xlsx'
-OUT = HERE / 'data' / 'data.js'
+OUT = HERE / 'server' / 'data.json'
 
 COLS = {
     'Distribution Channel': 'ch', 'Division': 'div', 'Sales Person': 'sp',
@@ -449,7 +449,7 @@ def main():
                   'paths': paths, 'rules': rules, 'radar': radar, 'wins': wins, 'score': score, 'nCust': n_cust},
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    js = 'window.CRM_DATA = ' + json.dumps(out, separators=(',', ':'), ensure_ascii=False) + ';\n'
+    js = json.dumps(out, separators=(',', ':'), ensure_ascii=False)
     OUT.write_text(js, encoding='utf-8')
     print(f'Wrote {OUT} ({len(js) / 1e6:.1f} MB): falling {sum(1 for c in accounts if "fall" in sap[c]["rec"])}, '
           f'win back {sum(1 for c in accounts if "win" in sap[c]["rec"])}, cross-sell {sum(1 for c in accounts if "cross" in sap[c]["rec"])}, '

@@ -4,3 +4,4 @@ __pycache__/
 *.xlsx
 .env*
 node_modules/
+.pglite/

@@ -2,3 +2,7 @@ build_data.py
 README.md
 *.xlsx
 .DS_Store
+.env*
+scripts/
+node_modules/
+.pglite/
