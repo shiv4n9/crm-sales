@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalyst · cross-selling CRM</title>
+<meta name="theme-color" content="#f4f1ea">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('gt-crm-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) { }</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23e30613'/%3E%3Crect x='17' y='8' width='15' height='15' fill='%230047bb'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400..900;1,400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="toploader" aria-hidden="true"></div>
+<header class="top">
+  <button class="hamb" id="hamb" aria-label="Toggle sidebar" aria-controls="rail" aria-expanded="true"><span></span><span></span><span></span></button>
+  <a class="brand" href="#/pipeline" aria-label="Catalyst home">
+    <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5h10M20.5 5.5v12.5L9.5 37.5c-1.6 3 .4 5.5 3.6 5.5h21.8c3.2 0 5.2-2.5 3.6-5.5L27.5 18V5.5"/><path class="liq" d="M13 31.5c4-2 7 1.5 11 0s7-2 11 0L38 37c1.3 2.6-.2 4.6-3 4.6H13.4c-2.8 0-4.3-2-3-4.6z" fill="currentColor" stroke="none"/><circle class="bub b1" cx="20" cy="34" r="1.6"/><circle class="bub b2" cx="26" cy="36" r="1.2"/><circle class="bub b3" cx="30" cy="33" r="1"/></svg></span>
+    <span class="bt"><b>Catalyst</b><span id="brand-sub"></span></span>
+  </a>
+  <div class="gs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="gq" placeholder="Jump to a company…" autocomplete="off" spellcheck="false" aria-label="Jump to company"><kbd>/</kbd><div id="gres" class="gres"></div></div>
+  <div class="sp"></div>
+  <label class="viewer"><span>Viewing as</span> <select id="viewer" class="inp sel"></select></label>
+  <span class="livebadge" title="Sales figures are from the SAP billing lines (BillingLines.xlsx). CRM records (needs, visits, trials, tasks) are demo records on real customers. Edits stay in this browser."><i></i>SAP live</span>
+  <button class="iconbtn" id="theme" title="Light / dark" aria-label="Switch between light and dark">
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+  </button>
+  <button class="btn ghost" id="dl" hidden>Download JSON</button>
+  <button class="btn ghost" id="reset">Reset</button>
+</header>
+<aside class="rail" id="rail" aria-label="Navigation"></aside>
+<div class="peek" id="peek" aria-hidden="true"></div>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<main class="main" id="main"><div class="boot"><span class="boot-hex"></span>Loading Catalyst…</div></main>
+<div class="foot" id="foot"></div>
+<div id="drawer"></div>
+<div id="dialogs"></div>
+<div id="fx" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="ask-fab" id="ask-fab" type="button" aria-controls="ask" aria-expanded="false" title="Ask the SAP data">Ask</button>
+<aside class="ask" id="ask" aria-label="Ask the SAP data" hidden>
+  <div class="ask-h"><div><b>Ask the data</b><span>Answers only from the SAP billing lines. Nothing is guessed.</span></div><button class="iconbtn" type="button" data-ask-close aria-label="Close">&times;</button></div>
+  <div class="ask-log" id="ask-log" aria-live="polite"></div>
+  <form class="ask-f" id="ask-f" autocomplete="off"><input id="ask-q" maxlength="300" placeholder="e.g. top 5 customers in October" aria-label="Your question"><button class="btn pr" type="submit">Ask</button></form>
+</aside>
+<script src="data/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/model.js"></script>
+<script src="js/narr.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/steps.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/app.js"></script>
+<script src="js/assist.js"></script>
+</body>
+</html>

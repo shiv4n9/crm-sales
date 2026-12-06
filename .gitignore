@@ -1,0 +1,6 @@
+.vercel
+.DS_Store
+__pycache__/
+*.xlsx
+.env*
+node_modules/
